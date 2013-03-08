@@ -86,7 +86,7 @@ NFGraphSpec movieSpec = new NFGraphSpec(
 
 h2. Building the Graph
 
-Now that you've defined the schema for the graph, you'll need to populate it with some actual data.  The first step is to instantiate an "NFBuildGraph":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/compressed/NFBuildGraph with your schema.  Let's use the schema from above:
+Now that you've defined the schema for the graph, you'll need to populate it with some actual data.  The first step is to instantiate an "NFBuildGraph":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/build/NFBuildGraph with your schema.  Let's use the schema from above:
 
 bc. NFBuildGraph buildGraph = new NFBuildGraph(movieSchema);
 
