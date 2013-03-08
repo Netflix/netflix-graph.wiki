@@ -36,7 +36,7 @@ h2. Defining a Schema
 
 p. Before creating a graph, you will need to create an "NFGraphSpec":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/spec/NFGraphSpec, which serves as a schema for your graph.  The schema defines the types of nodes in your graph, and the properties which are available for each type of node.  <p/>
 
-For example, we may have a node type "Actor" and a node type "Movie".  "Actor" may point to "Movie" by some property "starredIn".  If this is a sufficient description of our data, we might define the following schema:
+For example, you may have a node type "Actor" and a node type "Movie".  "Actor" may point to "Movie" by some property "starredIn".  If this is a sufficient description of your data, you might define the following schema:
 
 bc.. import static com.netflix.nfgraph.spec.NFPropertySpec.MULTIPLE;
 import static com.netflix.nfgraph.spec.NFPropertySpec.COMPACT;
@@ -49,13 +49,13 @@ NFGraphSpec spec = new NFGraphSpec(
 	new NFNodeSpec("Movie")
 );
 
-p. Notice the final parameter in the "NFPropertySpec":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/spec/NFPropertySpec constructor.  Each property is configured with options described as constants in the class NFPropertySpec.  One property from each of the following groups may be chosen.  These properties can be mixed and matched to describe a property specification:
+p. Notice the final parameter in the "NFPropertySpec":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/spec/NFPropertySpec constructor.  Each property is configured with options described using constants from the class NFPropertySpec.  These properties can be mixed and matched using a bitwise OR ("|" as above) to describe a property specification.  One property from each of the following groups may be chosen:
 
 bq.. SINGLE or MULTIPLE
 COMPACT or HASH
 GLOBAL or MODEL_SPECIFIC
 
-p. SINGLE properties will allow zero or one connection per node.  MULTIPLE properties will allow 0 to many connections.
+p. SINGLE properties will allow zero or one connection per node.  MULTIPLE properties will allow zero to many connections.
 
 COMPACT properties will be represented in an "NFCompressedGraph":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/compressed/NFCompressedGraph as variable-byte deltas.  HASH properties will be represented as variable-byte hashed arrays.  See [[Compact Representations]] for more details.
 
@@ -63,7 +63,7 @@ GLOBAL properties will not segregate connections into [[connection models]].  MO
 
 If options from each group are not chosen, the defaults are MULTIPLE | COMPACT | GLOBAL.
 
-A graph specification contains multiple node specification, and each node specification contain multiple property specifications:
+A graph specification contains multiple node specification, and each node specification contains multiple property specifications:
 
 bc.. import static com.netflix.nfgraph.spec.NFPropertySpec.MULTIPLE;
 import static com.netflix.nfgraph.spec.NFPropertySpec.COMPACT;
@@ -73,8 +73,8 @@ NFGraphSpec movieSpec = new NFGraphSpec(
 	new NFNodeSpec(
 		"Actor",
 		new NFPropertySpec("starredIn", "Movie", MULTIPLE | COMPACT),
-		new NFPropertySpec("costarredWith", "Actor", MULTIPLE | HASH)
-		new NFPropertySpec("premieredIn", "Movie", SINGLE),
+		new NFPropertySpec("costarredWith", "Actor", MULTIPLE | HASH),
+		new NFPropertySpec("premieredIn", "Movie", SINGLE)
 	),
 	new NFNodeSpec(
 		"Movie",
@@ -86,16 +86,15 @@ NFGraphSpec movieSpec = new NFGraphSpec(
 
 h2. Building the Graph
 
-Now that you've defined the schema for the graph, you'll need to populate it with some actual data.  The first step is to instantiate an "NFBuildGraph":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/build/NFBuildGraph with your schema.  Let's use the schema from above:
+Now that you've defined the schema for the graph, you'll need to populate it with some actual data.  The first step is to instantiate an "NFBuildGraph":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/build/NFBuildGraph with your schema.  You can use the schema from above:
 
 bc. NFBuildGraph buildGraph = new NFBuildGraph(movieSchema);
 
-Now let's say we want to add a movie "The Matrix", starring "Keanu Reeves" and "Laurence Fishburne", which is rated "R".
+Now you want to add a movie "The Matrix", starring "Keanu Reeves" and "Laurence Fishburne", which is rated "R".
 
-In the NetflixGraph library, each node in your graph is expected to be uniquely represented as a "type" and "ordinal".  Each "type" will be referred to as a String.  An "ordinal", in this sense, is an integer that uniquely defines the node given its type.  For each type, we start by numbering each of our unique objects from 1 to n.  NetflixGraph provides an efficient and simple mechanism for doing this with the class "OrdinalMap":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/util/OrdinalMap.  
+In the NetflixGraph library, each node in your graph is expected to be uniquely represented as a "type" and "ordinal".  Each "type" will be referred to as a String; in our example, we have three types "Actor", "Movie", and "Rating".  An "ordinal" is an integer that uniquely defines the node given its type.  If there are n objects of a given type, then those objects should each be assigned a unique ordinal value from 0 through (n-1).  NetflixGraph provides an efficient and simple mechanism for creating and maintaining ordinal assignment with the class "OrdinalMap":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/util/OrdinalMap.  
 
-
-Let's say we want to refer to our nodes by their String representations.  We can use the OrdinalMap to assign ordinals as follows:
+Let's say you want to refer to your nodes by their String representations.  You'll need some mechanism for translation between Strings and ordinals to use our NFBuildGraph.  You can use the OrdinalMap to assign ordinals as follows:
 
 bc.. OrdinalMap<String> movieOrdinals = new OrdinalMap<String>();
 OrdinalMap<String> actorOrdinals = new OrdinalMap<String>();
@@ -108,7 +107,7 @@ int laurenceOrdinal = actorOrdinals.add("Laurence Fishburn");
 
 int ratedROrdinal = ratingOrdinals.add("R");
 
-p. Now this mapping will be maintained so long as we have a handle to the movieOrdinals and actorOrdinals maps.  We can add the relationships between these nodes using:
+p. Now this mapping will be maintained so long as you have a handle to the movieOrdinals, actorOrdinals, and ratingOrdinals maps.  You can add some relationships between these nodes using:
 
 bc. buildGraph.addConnection("Actor", keanuOrdinal, "starredIn", matrixOrdinal);
 buildGraph.addConnection("Actor", laurenceOrdinal, "starredIn", matrixOrdinal);
@@ -116,15 +115,15 @@ buildGraph.addConnection("Movie", matrixOrdinal, "starring", keanuOrdinal);
 buildGraph.addConnection("Movie", matrixOrdinal, "starring", laurenceOrdinal);
 buildGraph.addConnection("Movie", matrixOrdinal, "rated", ratedROrdinal);
 
-p. This graph now has four connections populated.  Now, since we've added all of our connections to the graph, we can compress to obtain a read-only, memory-efficient representation of the connections we've added:
+p. Your graph now has four connections populated.  Now, since you've added all of your connections to the graph, you can compress to obtain a read-only, memory-efficient representation of the connections you've added:
 
 bc. NFCompressedGraph compressedGraph = buildGraph.compress();
 
 h2. Using the Graph
 
-p. Once we have our compressed graph, we can discard the build graph.  We will no longer need it.  
+p. Once you have your compressed graph, you can discard the build graph.  You will no longer need it.  
 
-We can use the compressed graph to find out who starred in The Matrix:
+You can use the compressed graph to find out who starred in The Matrix:
 
 bc.. int matrixOrdinal = movieOrdinals.get("The Matrix");
 
@@ -144,7 +143,7 @@ System.out.println("The Matrix is rated " + ratingOrdinals.get(ratedOrdinal);
 
 h2. Moving the Data
 
-NetflixGraph is designed to be moved around your application infrastructure.  You may want to build the graph on one machine, then move the compact serialized representation to another or many other machines.  The "NFCompressedGraph":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/compressed/NFCompressedGraph class defines methods to serialize and deserialize this data to a stream.  For example, we could serialize this data to some file on the hard disk:
+NetflixGraph is designed to be moved around your application infrastructure.  You may want to build the graph on one machine, then move the compact serialized representation to another or many other machines.  The "NFCompressedGraph":http://netflix.github.com/netflix-graph/javadoc/index.html?com/netflix/nfgraph/compressed/NFCompressedGraph class defines methods to serialize and deserialize this data to a stream.  For example, you could serialize this data to some file on the hard disk:
 
 bc. OutputStream os = new FileOutputStream("/tmp/some-file");
 compressedGraph.writeTo(os);
@@ -154,7 +153,7 @@ And then deserialize it later:
 bc. InputStream is = new FileInputStream("/tmp/some-file");
 NFCompressedGraph sameCompressedGraph = NFCompressedGraph.readFrom(is);
 
-You'll want to decide where this OutputStream writes to, and the details about how this data ends up on the right machine is up to you.  In addition, this data will not automatically include the details about your node, so you will likely want to include this in your serialized representation.  In our example above, we _might_ include these mappings as follows:
+You'll want to decide where this OutputStream writes to, and the details about how this data ends up on the right machine is up to you.  In addition, this data will not automatically include the details about your nodes, so you will likely want to include this in your serialized representation.  In the example above, you _might_ include these mappings as follows:
 
 bc.. DataOutputStream out = new DataOutputStream(someOutputStream);
 serializeNodeDetails(movieOrdinals, out);
@@ -191,4 +190,4 @@ public void deserializeNodeDetails(DataInputStream is) {
 	}
 }
 
-p. Of course, this is just a helpful example.  The serialized representation of your node objects is completely up to you.  The NetflixGraph library only provides functionality to generate a serialized representation of the NFCompressedGraph itself.
+p. Of course, this is just a helpful example.  The serialized representation of your node objects is entirely up to you.  The NetflixGraph library only provides functionality to generate a serialized representation of the NFCompressedGraph itself.
