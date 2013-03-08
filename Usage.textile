@@ -66,6 +66,7 @@ If options from each group are not chosen, the defaults are MULTIPLE | COMPACT |
 A graph specification contains multiple node specification, and each node specification contains multiple property specifications:
 
 bc.. import static com.netflix.nfgraph.spec.NFPropertySpec.MULTIPLE;
+import static com.netflix.nfgraph.spec.NFPropertySpec.SINGLE;
 import static com.netflix.nfgraph.spec.NFPropertySpec.COMPACT;
 import static com.netflix.nfgraph.spec.NFPropertySpec.HASH;
 
