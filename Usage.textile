@@ -133,7 +133,7 @@ OrdinalIterator iter = compressedGraph.getConnectionIterator("Movie", matrixOrdi
 int currentOrdinal = iter.nextOrdinal();
 
 while(currentOrdinal != OrdinalIterator.NO_MORE_ORDINALS) {
-	System.out.println(movieOrdinals.get(currentOrdinal) + " starred in The Matrix!");
+	System.out.println(actorOrdinals.get(currentOrdinal) + " starred in The Matrix!");
 	currentOrdinal = iter.nextOrdinal();
 }
 
