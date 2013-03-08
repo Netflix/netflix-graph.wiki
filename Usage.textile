@@ -69,7 +69,7 @@ bc.. import static com.netflix.nfgraph.spec.NFPropertySpec.MULTIPLE;
 import static com.netflix.nfgraph.spec.NFPropertySpec.COMPACT;
 import static com.netflix.nfgraph.spec.NFPropertySpec.HASH;
 
-NFGraphSpec movieSpec = new NFGraphSpec(
+NFGraphSpec movieSchema = new NFGraphSpec(
 	new NFNodeSpec(
 		"Actor",
 		new NFPropertySpec("starredIn", "Movie", MULTIPLE | COMPACT),
