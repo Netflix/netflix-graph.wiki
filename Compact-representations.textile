@@ -14,15 +14,11 @@ h3. Hashed connection sets
 
 With Compact connection sets, determining whether or not a given node is contained in the set is an O(n) operation.  This is due to the delta encoding in compact connection sets -- to determine any given value, we must know the previous value.  Determining set membership therefore requires a complete iteration of the entire set. 
 
-While this is acceptable for some use cases, others may wish to sacrifice a small amount of memory for better runtime performance.  In these cases, hashed connection sets are the answer.  Hashed connection sets provide O(1) membership determination time, while still providing strong memory-efficiency.
+While this is acceptable for some use cases, others may require the sacrifice of a small amount of memory for better runtime performance.  In these cases, hashed connection sets are the answer.  Hashed connection sets provide O(1) membership determination time, while still providing strong memory-efficiency.
 
-Hashed connection sets are a "variable-byte hashed integer array" representation.  Underlying each of these connection sets is, of course, a byte array.  The byte array can be thought of as a open-addressed hash table, with each byte representing a single bucket.  
+Hashed connection sets are a "variable-byte hashed integer array" representation.  Underlying each of these connection sets is, of course, a byte array.  Each connected ordinal is hashed into the byte array, then represented with between one and five bytes per connection, in a variant of the way Compact connection sets are represented.  The byte array can be thought of as a "open-addressed hash table with linear probing":http://en.wikipedia.org/wiki/Open_addressing, with each byte representing a single bucket.  Because values may be represented in more than one byte, single values may spill over into multiple buckets.  The beginning of each value is indicated by an unset sign bit, and will be located at or after the bucket to which it is hashed.  If the value's first byte is not located at the hashed position, it will be located in a position after the bucket with no empty buckets in between.
 
-Each connected ordinal is hashed into the byte array, then represented by between one and five bytes per connection, in a variant of the way Compact connection sets are represented.
-
-The byte array can be thought of as a open-addressed hash table, with each byte representing a single bucket.  Because values may be represented in more than one byte, single values may spill over into multiple buckets.  The beginning of each value is indicated by an unset sign bit, and will be located at or after the bucket to which it is hashed.  If the value's first bit is not located at the hashed position, it will be located in a position after the bucket with no empty buckets in between.
-
-Empty buckets are represented with a "0" byte.  The variable-byte integer representation for Hashed connection sets has been engineered to make "0" an illegal value.
+Empty buckets are represented with a "0" byte.  The variable-byte integer representation for Hashed connection sets has been designed to make "0" an illegal value.
 
 !=http://netflix.github.com/netflix-graph/images/hash-set.gif!
 
@@ -31,3 +27,5 @@ h3. Bit sets
 The compact connection sets and hashed connection sets are efficient representations of connection sets in most circumstances.  However, there are times when it may be more compact to allocate a single bit for each node in the type to which a connection set points.  When the number of bits required to represent a set of connections via the default representation is greater than the number of total possible connections, NetflixGraph will automatically represent that set with a bit set.
 
 For example, if we have some property which connects node "a" to node "b", and there are only 16 total "b" nodes, then any connection set which requires more than two bytes can be more efficiently represented as a bit set.  If there are three connections in a set, then two bytes will be used, and three of the bits in those bytes will be set to "1".  The indices of the "1" bits will correspond to the ordinals of the connected nodes in the set.
+
+Membership determination in a bit set is O(1), because we need only check the status of a bit at a known location.
