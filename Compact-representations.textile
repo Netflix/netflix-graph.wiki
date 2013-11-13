@@ -29,3 +29,4 @@ The compact connection sets and hashed connection sets are efficient representat
 For example, if we have some property which connects node "a" to node "b", and there are only 16 total "b" nodes, then any connection set which requires more than two bytes can be more efficiently represented as a bit set.  If there are three connections in a set, then two bytes will be used, and three of the bits in those bytes will be set to "1".  The indices of the "1" bits will correspond to the ordinals of the connected nodes in the set.
 
 Membership determination in a bit set is O(1), because we need only check the status of a bit at a known location.
+
