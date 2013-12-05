@@ -192,3 +192,5 @@ public void deserializeNodeDetails(DataInputStream is) {
 }
 
 p. Of course, this is just a helpful example.  The serialized representation of your node objects is entirely up to you.  The NetflixGraph library only provides functionality to generate a serialized representation of the NFCompressedGraph itself.
+
+*Thread safety:* Please note that currently, adding connections to the NFBuildGraph is not a thread-safe operation.  Accessing data from the compressed graph is read-only, and therefore thread-safe.
