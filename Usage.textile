@@ -183,12 +183,13 @@ is.close();
 
 ...
 
-public void deserializeNodeDetails(DataInputStream is) {
+public OrdinalMap<String> deserializeNodeDetails(DataInputStream is) {
         int size = is.readInt();
 	OrdinalMap<String> map = new OrdinalMap<String>(size);
 	for(int i=0;i<size;i++) {
 		map.add(is.readUTF());
 	}
+	return map;
 }
 
 p. Of course, this is just a helpful example.  The serialized representation of your node objects is entirely up to you.  The NetflixGraph library only provides functionality to generate a serialized representation of the NFCompressedGraph itself.
